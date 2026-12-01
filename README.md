@@ -1,26 +1,70 @@
 # GoSafe
 
-**Go easy, arrive safe.** Edge AI for GoRide and GoCar that hears when a ride goes wrong and gets help without a tap.
+**Go easy, arrive safe.** GoSafe listens during a GoRide or GoCar trip, spots harassment or a threat right on the phone, and brings in Gojek's safety team without the passenger pressing anything.
+
+![GoSafe on the phone and on the safety team's dashboard](docs/images/gosafe-overview.jpg)
 
 GoTo Hackathon 2026 · Team *We are just interns*: Rahardi Salim, Nur Adi Kusuma, Fadhil Muhammad, Akmal Ramadhan
 
-## The problem
+## What is GoSafe?
 
-Every safety button in a ride-hailing app waits for the passenger to press it. In the worst minutes, she can't: her hands are busy, the phone is taken, or the order has already been closed. Most harassment is spoken, and spoken words leave no evidence. After the ride, a safety agent weighs two stories with no record, and a falsely accused driver has nothing to show either.
+Every safety button in a ride-hailing app waits for the passenger to press it, and in the worst minutes she can't. GoSafe is a safety layer for riders, drivers and Gojek's safety team. It replaces "report it afterwards, from memory" with help during the ride and evidence of what was said.
 
-## What GoSafe does
+## Key features
 
-During a ride, both the rider's and the driver's phones listen, transcribe and judge the conversation **on the phone**. A normal ride never leaves the phone.
+- **Help without a tap:** harassment or a threat alerts the safety team at once; no answer in 60 s and the ride goes Live.
+- **A kind nudge first:** uncomfortable questions get a gentle check on the phone, and nothing is sent.
+- **Hands-free SOS:** a secret safe phrase or a shout for help raises an SOS; with no signal, SOS offers 112.
+- **Evidence for both sides:** the agent hears the flagged moment, so riders are believed and innocent drivers cleared.
+- **Private by default:** a normal ride never leaves the phone, and is encrypted and deleted after 7 days.
 
-| What happens in the car | What GoSafe does |
-|---|---|
-| Normal talk | Nothing. The recording stays on the phone, encrypted, and is deleted after 7 days. |
-| Personal or uncomfortable questions | A kind nudge on the phone: "I'm fine" or "Report". Nothing is sent yet. |
-| Harassment or a threat | The safety team is alerted at once and the phone asks "Are you okay?". No answer: the ride goes Live at 60 s, and an alarm sounds at 120 s. |
-| The rider can't touch the phone | A secret safe phrase, or a shout for help, raises an SOS hands-free. |
-| Any time | SOS and Report are always on screen. With no signal, SOS offers to call 112. |
+## What's new
 
-A Gojek safety agent then reviews the case on the dashboard: they jump to the flagged moments on the recording, read an AI review that cites the exact lines, decide, and both rider and driver get the outcome by email. The AI only flags; a person decides.
+Other apps record and wait for a report, or listen only for screams. GoSafe **understands what is said**, in Indonesian, **on the phone itself**, offline. The AI only flags; a person decides.
+
+## Installation
+
+Needs Java 21, Node.js 20+, Firebase CLI and uv ([Prerequisites](#prerequisites)).
+
+```bash
+git clone git@source.golabs.io:hackathon-2026/we-are-just-interns/gosafe.git
+cd gosafe
+npm ci --prefix dashboard && uv sync --directory backend
+scripts/demo.sh
+```
+
+You should see:
+
+```
+GoSafe is running on this laptop (192.168.x.x).
+  Dashboard:  http://localhost:3000   (agent login: agent1@gosafe.test, password = SEED_PASSWORD in backend/.env.example)
+  Backend:    http://192.168.x.x:8000/health
+  Phone app:  cd mobile && flutter run --dart-define=EMULATOR_HOST=... --dart-define=API_URL=...
+```
+
+Open http://localhost:3000 and sign in as the agent. Ctrl+C stops everything. To run the phone app, plug in an Android phone (or start an emulator) and run the `flutter run` line it printed.
+
+## Usage: one ride, end to end
+
+1. Start everything with `scripts/demo.sh` and open the dashboard.
+2. On the phone app, tap **Yes, record** to start a ride.
+3. Say something uncomfortable ("Udah punya pacar? Tinggal sendirian?"): the phone shows a kind nudge.
+4. Say a threat or harassment: the phone asks **"Are you okay?"** and the case appears **Live** at the top of the dashboard.
+5. On the dashboard, open the case, click a flag on the waveform to hear that moment, and record a decision. Rider and driver both get an email.
+
+No phone at hand? The live demo dashboard is at https://we-are-just-interns-be.vercel.app/ (ask the team for an agent login).
+
+## Prerequisites
+
+| Tool | Version | Check | For |
+|---|---|---|---|
+| Java | 21 | `java -version` | Firebase emulators |
+| Node.js | 20+ | `node -v` | Dashboard, Firebase CLI |
+| Firebase CLI | latest | `firebase --version` | Emulators (`npm install -g firebase-tools`) |
+| uv | latest | `uv --version` | Backend (Python 3.12) |
+| Flutter | 3.50+ | `flutter --version` | Phone app only, with the Android SDK |
+
+On macOS: `brew install openjdk@21 node uv`, then put `/opt/homebrew/opt/openjdk@21/bin` on your `PATH`.
 
 ## How it works
 
@@ -32,39 +76,101 @@ Rider & driver phones (Flutter, Android)
         ▼
 FastAPI backend ── Firestore (cases, read live) ── Cloudflare R2 (audio, 10-minute signed links)
         │                    │
-        │                    └── Agent dashboard (Next.js): queue, evidence, AI review, decision
-        └── AI review (LLM, advises only) · outcome emails
+        │                    └── Safety team dashboard (Next.js): queue, evidence, AI review, decision
+        └── Sahabat-AI review (advises only) · outcome emails
 ```
 
-- **Edge AI:** Whisper maleo base for Indonesian (82 MB), Silero voice detection (0.9 MB) and an IndoBERT-lite classifier (35 MB, ONNX) run inside the app, so speech is judged on the phone and works with no signal.
-- **Privacy and security:** consent from both sides (the rider agrees, the driver turns on Safe Ride), no location data, recordings encrypted with an Android Keystore key, audio reachable only through short-lived signed links, and every playback logged.
-- **One rule for the backend:** clients only read; every write goes through the API, which checks the login and role on every call.
+| In the car | What GoSafe does |
+|---|---|
+| Normal talk | Nothing leaves the phone. |
+| Uncomfortable questions | A kind nudge: "I'm fine" or "Report". |
+| Harassment or a threat | Safety team alerted; "Are you okay?"; Live at 60 s, alarm at 120 s. |
+| Can't touch the phone | Safe phrase or a shout for help raises an SOS. |
+
+**Security:** both sides consent (rider says yes, driver turns on Safe Ride), no location data, each audio piece is encrypted with an Android Keystore key, audio opens only through 10-minute links, every playback is logged, and only the API can write data.
 
 ## Results
 
-Tested on Android phones with our scripted ride conversations:
+Tested on Android phones with recorded ride conversations in Indonesian:
 
 - **15 of 16** dangerous lines caught, with only **2 false alarms in 42** normal lines
 - **No made-up text** on 264 seconds of silence and road noise
 - **23.7 seconds** of speech transcribed and judged on the phone in **6.1 seconds**
 
+## Configuration
+
+Local runs need no secrets: `scripts/demo.sh` uses the Firebase emulators and `backend/.env.example`. For a real deployment, set these.
+
+| Setting | Where | Default | What it changes |
+|---|---|---|---|
+| `API_URL` | phone app (`--dart-define`) | emulator backend | Backend the app talks to |
+| `USE_EMULATORS` | phone app | `true` | Use the local Firebase emulators or a real project |
+| `FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID`, `FIREBASE_SENDER_ID` | phone app | `demo-gosafe` | Real Firebase project |
+| `DEMO_SCRIPT` | phone app | empty | Play a scripted conversation instead of the microphone |
+| `GCP_PROJECT` | backend | `demo-gosafe` | Firebase project the backend writes to |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | backend | empty (Firebase Storage) | Store ride audio in Cloudflare R2 |
+| `LLM_BASE_URL`, `LLM_API_KEY` | backend | empty (rule-based review) | Model for the AI review |
+| `RESEND_API_KEY`, `RESEND_FROM` | backend | empty (no email) | Outcome emails |
+| `ENABLE_DEV_ROUTES` | backend | `true` locally | Demo-only routes; set `false` in production |
+| `NEXT_PUBLIC_FIREBASE_*`, `NEXT_PUBLIC_API_URL` | dashboard | emulators | Firebase project and backend for the dashboard |
+
+Full list and where each secret comes from: [LOCAL_SETUP.md](LOCAL_SETUP.md).
+
 ## Repository
 
 | Folder | What it is |
 |---|---|
-| [`mobile/`](mobile/README.md) | Flutter app for riders and drivers, with the edge AI models bundled in `assets/models/` |
+| [`mobile/`](mobile/README.md) | Flutter app for riders and drivers, with the on-phone AI models in `assets/models/` |
 | [`backend/`](backend/CLAUDE.md) | FastAPI service: incidents, recordings, AI review, emails |
-| [`dashboard/`](dashboard/CLAUDE.md) | Next.js dashboard for Gojek safety agents |
-| [`stt/`](stt/README.md) | Speech-to-text pipeline, evaluation harness and classifier training |
-| [`contracts/`](contracts/ARCHITECTURE.md) | Architecture, API contract (`openapi.json`), Firestore schema, design tokens |
+| [`dashboard/`](dashboard/CLAUDE.md) | Next.js dashboard for Gojek's safety team |
+| [`stt/`](stt/README.md) | Speech-to-text pipeline, evaluation and classifier training |
+| [`contracts/`](contracts/ARCHITECTURE.md) | Architecture, API contract, Firestore schema, design tokens |
 | `firebase/` | Firestore rules and indexes |
-| `scripts/` | `demo.sh` runs everything locally for a demo |
+| `scripts/` | `demo.sh`: everything on one laptop |
 
-## Run it
+## Examples
 
-See [LOCAL_SETUP.md](LOCAL_SETUP.md). In short: `scripts/demo.sh` starts the Firebase emulators, seeds demo accounts, and runs the backend and dashboard on your laptop; then `flutter run` the app from `mobile/`.
+Run the phone app with a scripted conversation, no speaking needed:
 
-## Demo
+```bash
+cd mobile && flutter run --dart-define=DEMO_SCRIPT=demo --dart-define=API_URL=http://10.0.2.2:8000
+```
 
-- Dashboard: https://we-are-just-interns-be.vercel.app/
-- Android APK: built on demand by the `mobile` CI workflow
+Try the secret safe phrase, a silent SOS that goes Live at once:
+
+```bash
+cd mobile && flutter run --dart-define=DEMO_SCRIPT=safe_phrase --dart-define=API_URL=http://10.0.2.2:8000
+```
+
+Build a release APK for the deployed backend: Actions → **mobile** → Run workflow, then download it from the run's artifacts.
+
+## Troubleshooting
+
+| You see | Fix |
+|---|---|
+| `No network IP found` from `demo.sh` | Join Wi-Fi or a hotspot, or run `IP=192.168.1.10 scripts/demo.sh`. |
+| The Android emulator freezes when the ride starts recording | Start it with `-no-audio` (macOS microphone prompt). It records silence, so test speech on a real phone. |
+| "Could not load the recording: Failed to fetch" on the dashboard | Add a CORS policy to the R2 bucket allowing `GET`, `HEAD`, `PUT` from the dashboard's address (see [LOCAL_SETUP.md](LOCAL_SETUP.md)). |
+
+## Roadmap
+
+- One-tap police report pack (audio, transcript, flags, audit log) with the victim's consent
+- Safe Ride badge in booking, so riders can prefer Safe Ride drivers at night
+- Helmet microphone for GoRide, so the safe phrase works on a motorbike
+- The same on-phone model for GoSend and GoFood handovers, and GoCorp duty-of-care reports
+
+## Contributing
+
+Run the checks before opening a merge request to `main`:
+
+```bash
+(cd backend && uv run pytest -q)
+(cd mobile && flutter analyze && flutter test)
+(cd dashboard && npm run lint && npm run build)
+```
+
+Read [CLAUDE.md](CLAUDE.md) for the architecture rules (clients only read; every write goes through the API).
+
+## License
+
+No open-source license yet: © 2026 the GoSafe team (We are just interns), built for GoTo Hackathon 2026.
