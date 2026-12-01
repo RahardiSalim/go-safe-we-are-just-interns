@@ -12,15 +12,12 @@ Every safety button in a ride-hailing app waits for the passenger to press it, a
 
 ## Key features
 
+- **AI that runs on the phone:** it understands Indonesian speech offline, and nothing is sent to a server to be judged ([how](#the-core-edge-ai-on-the-phone)).
 - **Help without a tap:** harassment or a threat alerts the safety team at once; no answer in 60 s and the ride goes Live.
 - **A kind nudge first:** uncomfortable questions get a gentle check on the phone, and nothing is sent.
 - **Hands-free SOS:** a secret safe phrase or a shout for help raises an SOS; with no signal, SOS offers 112.
 - **Evidence for both sides:** the agent hears the flagged moment, so riders are believed and innocent drivers cleared.
 - **Private by default:** a normal ride never leaves the phone, and is encrypted and deleted after 7 days.
-
-## What's new
-
-Other apps record and wait for a report, or listen only for screams. GoSafe **understands what is said**, in Indonesian, **on the phone itself**, offline. The AI only flags; a person decides.
 
 ## Installation
 
@@ -43,6 +40,29 @@ GoSafe is running on this laptop (192.168.x.x).
 ```
 
 Open http://localhost:3000 and sign in as the agent. Ctrl+C stops everything. To run the phone app, plug in an Android phone (or start an emulator) and run the `flutter run` line it printed.
+
+## The core: edge AI on the phone
+
+Other apps record and wait for a report, or listen only for screams. GoSafe **understands what is said**, in Indonesian, **on the phone itself**:
+
+```
+microphone
+  → voice detection          Silero, 0.9 MB
+  → speech to text           Whisper, Indonesian, 82 MB
+  → harassment classifier    IndoBERT-lite, 35 MB
+  → rules, last 15 seconds   nudge · alert the safety team · go Live
+```
+
+| Why on the phone | What it means |
+|---|---|
+| **Private** | No audio goes to a server to be judged. A normal ride never leaves the phone. |
+| **Works offline** | Danger is detected with no signal, in a tunnel or on a back road. |
+| **Free per ride** | No GPU server per trip, which matters under the 8% platform fee cap. |
+| **Fast** | 23.7 s of speech transcribed and judged in 6.1 s. |
+| **Two judges** | Keywords catch exact phrases; the model catches meaning. Either can raise a flag. |
+| **A person decides** | The AI only flags. A safety agent listens and makes the call. |
+
+**Tested on Android phones** with recorded ride conversations in Indonesian: **15 of 16** dangerous lines caught, **2 false alarms in 42** normal lines, and **no made-up text** on 264 s of silence and road noise. The models ship inside the app: 174 MB in total, under Google Play's 200 MB limit.
 
 ## Usage: one ride, end to end
 
@@ -88,14 +108,6 @@ FastAPI backend ── Firestore (cases, read live) ── Cloudflare R2 (audio,
 | Can't touch the phone | Safe phrase or a shout for help raises an SOS. |
 
 **Security:** both sides consent (rider says yes, driver turns on Safe Ride), no location data, each audio piece is encrypted with an Android Keystore key, audio opens only through 10-minute links, every playback is logged, and only the API can write data.
-
-## Results
-
-Tested on Android phones with recorded ride conversations in Indonesian:
-
-- **15 of 16** dangerous lines caught, with only **2 false alarms in 42** normal lines
-- **No made-up text** on 264 seconds of silence and road noise
-- **23.7 seconds** of speech transcribed and judged on the phone in **6.1 seconds**
 
 ## Configuration
 
