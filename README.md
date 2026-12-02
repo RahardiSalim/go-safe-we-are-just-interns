@@ -51,7 +51,7 @@ Open http://localhost:3000 and sign in as the agent. Ctrl+C stops everything. To
 
 Other apps record and wait for a report, or listen only for screams. GoSafe **understands what is said**, in Indonesian, **on the phone itself**:
 
-<img src="docs/images/gosafe-edge-ai.jpg" alt="On the phone: microphone, voice detection (Silero, 0.9 MB), speech to text (Whisper, 82 MB), harassment classifier (IndoBERT-lite, 35 MB), rules over the last 15 seconds; normal talk stays on the phone, uncomfortable talk gets a nudge, a threat or SOS alerts the team" width="520">
+<img src="docs/images/gosafe-edge-ai.jpg" alt="On the phone, offline: microphone, voice detection (Silero, 0.9 MB), speech to text (Whisper, 82 MB), harassment classifier (IndoBERT-lite, 35 MB), then rules over the last 15 seconds" width="340">
 
 | Why on the phone | What it means |
 |---|---|
