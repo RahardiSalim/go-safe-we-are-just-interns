@@ -51,13 +51,7 @@ Open http://localhost:3000 and sign in as the agent. Ctrl+C stops everything. To
 
 Other apps record and wait for a report, or listen only for screams. GoSafe **understands what is said**, in Indonesian, **on the phone itself**:
 
-```
-microphone
-  → voice detection          Silero, 0.9 MB
-  → speech to text           Whisper, Indonesian, 82 MB
-  → harassment classifier    IndoBERT-lite, 35 MB
-  → rules, last 15 seconds   nudge · alert the safety team · go Live
-```
+<img src="docs/images/gosafe-edge-ai.jpg" alt="On the phone: microphone, voice detection (Silero, 0.9 MB), speech to text (Whisper, 82 MB), harassment classifier (IndoBERT-lite, 35 MB), rules over the last 15 seconds; normal talk stays on the phone, uncomfortable talk gets a nudge, a threat or SOS alerts the team" width="520">
 
 | Why on the phone | What it means |
 |---|---|
@@ -94,17 +88,7 @@ On macOS: `brew install openjdk@21 node uv`, then put `/opt/homebrew/opt/openjdk
 
 ## How it works
 
-```
-Rider & driver phones (Flutter, Android)
-  mic → voice detection (Silero) → speech to text (Whisper, Indonesian) → classifier (IndoBERT-lite) → rules
-  normal ride: stays on the phone, AES-256-GCM, deleted after 7 days
-        │  only a flag + audio, after a serious flag, a report or an SOS
-        ▼
-FastAPI backend ── Firestore (cases, read live) ── Cloudflare R2 (audio, 10-minute signed links)
-        │                    │
-        │                    └── Safety team dashboard (Next.js): queue, evidence, AI review, decision
-        └── Sahabat-AI review (advises only) · outcome emails
-```
+![How GoSafe works: the phones run the edge AI offline; only a flag and its audio go to the FastAPI backend (Firestore, Cloudflare R2, Sahabat-AI review, emails); the safety team's dashboard shows the case and a person decides](docs/images/gosafe-how-it-works.jpg)
 
 | In the car | What GoSafe does |
 |---|---|
