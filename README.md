@@ -19,6 +19,12 @@ Every safety button in a ride-hailing app waits for the passenger to press it, a
 - **Evidence for both sides:** the agent hears the flagged moment, so riders are believed and innocent drivers cleared.
 - **Private by default:** a normal ride never leaves the phone, and is encrypted and deleted after 7 days.
 
+## What it looks like
+
+Every screen, numbered in the order a ride goes: the rider's phone on top, the safety team's dashboard below.
+
+![GoSafe feature map: five phone screens and the dashboard case page, numbered 1 to 10](docs/images/gosafe-feature-map.jpg)
+
 ## Installation
 
 Needs Java 21, Node.js 20+, Firebase CLI and uv ([Prerequisites](#prerequisites)).
