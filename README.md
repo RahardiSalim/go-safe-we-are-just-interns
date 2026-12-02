@@ -4,7 +4,7 @@
 
 ![GoSafe on the phone and on the safety team's dashboard](docs/images/gosafe-overview.jpg)
 
-GoTo Hackathon 2026 · Team *We are just interns*: Rahardi Salim, Nur Adi Kusuma, Fadhil Muhammad, Akmal Ramadhan
+GoTo Hackathon 2026 · Team *We are just interns*: Rahardi Salim ([@RahardiSalim](https://github.com/RahardiSalim)), Nur Adi Kusuma ([@adikusumaa](https://github.com/adikusumaa)), Fadhil Muhammad ([@fadhilmuh](https://github.com/fadhilmuh)), Akmal Ramadhan ([@Akmal76](https://github.com/Akmal76))
 
 ## What is GoSafe?
 
